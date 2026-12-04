@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Information Portal - NRI Institute of Technology</title>
+  <style>
+    /* 1. Reset & Typography */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #f1f5f9;
+      color: #1e293b;
+      line-height: 1.6;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    /* 2. Top Header (Flexbox + Sticky Positioning) */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: #1e3a8a;
+      color: #ffffff;
+      padding: 14px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 3px solid #2563eb;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-logo {
+      width: 40px;
+      height: 40px;
+      background: #ea580c;
+      color: #ffffff;
+      font-weight: bold;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      border: 2px solid #ffffff;
+    }
+
+    .brand h1 {
+      font-size: 18px;
+      letter-spacing: 0.5px;
+    }
+
+    .brand p {
+      font-size: 12px;
+      color: #cbd5e1;
+    }
+
+    .student-tag {
+      background: #1d4ed8;
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 13px;
+      border: 1px solid #60a5fa;
+    }
+
+    /* 3. Main Layout Wrapper (Flexbox) */
+    .layout {
+      display: flex;
+      flex: 1;
+    }
+
+    /* 4. Sidebar Navigation */
+    aside {
+      width: 240px;
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 20px 14px;
+      flex-shrink: 0;
+    }
+
+    aside h2 {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #94a3b8;
+      margin-bottom: 14px;
+      padding-left: 10px;
+    }
+
+    .nav-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .nav-list a {
+      display: block;
+      text-decoration: none;
+      color: #e2e8f0;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 500;
+      border-left: 3px solid transparent;
+    }
+
+    .nav-list a:hover {
+      background: #1e293b;
+      border-left-color: #38bdf8;
+      color: #ffffff;
+    }
+
+    /* 5. Main Content & Pure-CSS Multi-Page Switching (:target) */
+    main {
+      flex: 1;
+      padding: 24px;
+      max-width: 1100px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .page-section {
+      display: none;
+    }
+
+    /* Show Dashboard by default when no hash is selected */
+    body:not(:has(:target)) #dashboard,
+    .page-section:target {
+      display: block;
+    }
+
+    .page-title {
+      font-size: 22px;
+      color: #1e3a8a;
+      margin-bottom: 6px;
+    }
+
+    .page-subtitle {
+      font-size: 14px;
+      color: #64748b;
+      margin-bottom: 20px;
+    }
+
+    /* 6. CSS Grid for Summary Cards */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .stat-card {
+      position: relative;
+      background: #ffffff;
+      padding: 18px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      border-top: 4px solid #2563eb;
+    }
+
+    .stat-badge {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      background: #dbeafe;
+      color: #1e40af;
+      font-size: 11px;
+      font-weight: bold;
+      padding: 2px 8px;
+      border-radius: 12px;
+    }
+
+    .stat-card h3 {
+      font-size: 13px;
+      color: #64748b;
+      margin-bottom: 6px;
+    }
+
+    .stat-card .value {
+      font-size: 24px;
+      font-weight: bold;
+      color: #0f172a;
+    }
+
+    /* 7. Panels, Lists & Announcements */
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 20px;
+    }
+
+    .panel {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+
+    .panel h3 {
+      font-size: 16px;
+      color: #1e3a8a;
+      margin-bottom: 14px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .announcement-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .announcement-list li {
+      background: #f8fafc;
+      padding: 12px;
+      border-left: 4px solid #ea580c;
+      border-radius: 6px;
+      font-size: 14px;
+    }
+
+    .announcement-list span {
+      display: block;
+      font-size: 12px;
+      color: #64748b;
+      margin-top: 4px;
+    }
+
+    /* 8. Profile Grid */
+    .profile-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+
+    .profile-item {
+      background: #f8fafc;
+      padding: 12px 16px;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+    }
+
+    .profile-item strong {
+      display: block;
+      font-size: 12px;
+      color: #64748b;
+      text-transform: uppercase;
+    }
+
+    .profile-item span {
+      font-size: 15px;
+      font-weight: 600;
+      color: #0f172a;
+    }
+
+    /* 9. Tables & Overflow Handling */
+    .table-wrapper {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      min-width: 550px;
+    }
+
+    th, td {
+      border: 1px solid #cbd5e1;
+      padding: 11px 14px;
+      text-align: left;
+    }
+
+    th {
+      background: #1e3a8a;
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    tr:nth-child(even) {
+      background: #f8fafc;
+    }
+
+    .status-pass {
+      background: #dcfce7;
+      color: #166534;
+      padding: 3px 10px;
+      border-radius: 12px;
+      font-weight: bold;
+      font-size: 12px;
+    }
+
+    .status-warn {
+      background: #fef9c3;
+      color: #854d0e;
+      padding: 3px 10px;
+      border-radius: 12px;
+      font-weight: bold;
+      font-size: 12px;
+    }
+
+    /* 10. Footer */
+    footer {
+      background: #0f172a;
+      color: #cbd5e1;
+      text-align: center;
+      padding: 14px 20px;
+      font-size: 13px;
+      border-top: 2px solid #1e3a8a;
+    }
+
+    /* 11. Responsive Media Queries */
+    @media (max-width: 900px) {
+      .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .dashboard-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 650px) {
+      .layout {
+        flex-direction: column;
+      }
+      aside {
+        width: 100%;
+        padding: 12px;
+      }
+      .nav-list {
+        flex-direction: row;
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+      .nav-list a {
+        border-left: none;
+        border-bottom: 2px solid transparent;
+        padding: 8px 12px;
+      }
+      .nav-list a:hover {
+        border-bottom-color: #38bdf8;
+      }
+      .stats-grid,
+      .profile-grid {
+        grid-template-columns: 1fr;
+      }
+      header {
+        flex-direction: column;
+        gap: 8px;
+        text-align: center;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header>
+    <div class="brand">
+      <div class="brand-logo">NRI</div>
+      <div>
+        <h1>NRI Institute of Technology</h1>
+        <p>Autonomous • Agiripalli | Student Information Portal</p>
+      </div>
+    </div>
+    <div class="student-tag">Gopi chand | CSE-3 (1st Year)</div>
+  </header>
+
+  <!-- Main Workspace -->
+  <div class="layout">
+
+    <!-- Sidebar Navigation -->
+    <aside>
+      <h2>Academic Menu</h2>
+      <ul class="nav-list">
+        <li><a href="#dashboard">Dashboard</a></li>
+        <li><a href="#profile">Student Profile</a></li>
+        <li><a href="#timetable">Class Timetable</a></li>
+        <li><a href="#attendance">Attendance</a></li>
+        <li><a href="#results">Exam Results</a></li>
+      </ul>
+    </aside>
+
+    <!-- Content Area -->
+    <main>
+
+      <!-- PAGE 1: DASHBOARD -->
+      <section id="dashboard" class="page-section">
+        <h2 class="page-title">Welcome back, Gopi cchand!</h2>
+        <p class="page-subtitle">B.Tech Computer Science &amp; Engineering (CSE-3) — Academic Year 2026</p>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <span class="stat-badge">Active</span>
+            <h3>Roll Number</h3>
+            <div class="value">26KN1A05E4</div>
+          </div>
+          <div class="stat-card">
+            <span class="stat-badge">Good</span>
+            <h3>Overall Attendance</h3>
+            <div class="value">88.5%</div>
+          </div>
+          <div class="stat-card">
+            <span class="stat-badge">Sem 1</span>
+            <h3>Current SGPA</h3>
+            <div class="value">8.92</div>
+          </div>
+          <div class="stat-card">
+            <span class="stat-badge">5 Subjects</span>
+            <h3>Credits Earned</h3>
+            <div class="value">20 / 20</div>
+          </div>
+        </div>
+
+        <div class="dashboard-grid">
+          <div class="panel">
+            <h3>Student Overview</h3>
+            <div class="profile-grid">
+              <div class="profile-item">
+                <strong>Student Name</strong>
+                <span>Gopi chand Tokala</span>
+              </div>
+              <div class="profile-item">
+                <strong>Department &amp; Section</strong>
+                <span>CSE - Section 3</span>
+              </div>
+              <div class="profile-item">
+                <strong>Program &amp; Year</strong>
+                <span>B.Tech — 1st Year</span>
+              </div>
+              <div class="profile-item">
+                <strong>Faculty Advisor</strong>
+                <span>Dr. K. Srinivas Rao</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <h3>College Announcements</h3>
+            <ul class="announcement-list">
+              <li>
+                <strong>Web Development Lab Record Submission</strong>
+                Submit completed Experiments 1–25 printouts by Friday.
+                <span>Posted: Nov 28, 2026</span>
+              </li>
+              <li>
+                <strong>Mid-II Examination Schedule</strong>
+                Mid-semester theory exams commence next Monday at 9:30 AM.
+                <span>Posted: Nov 25, 2026</span>
+              </li>
+              <li>
+                <strong>Coding Club Workshop</strong>
+                Responsive UI &amp; Git workflow session in Seminar Hall B.
+                <span>Posted: Nov 22, 2026</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- PAGE 2: STUDENT PROFILE -->
+      <section id="profile" class="page-section">
+        <h2 class="page-title">Student Profile</h2>
+        <p class="page-subtitle">Official academic and personal enrollment details</p>
+
+        <div class="panel">
+          <h3>Personal &amp; Academic Information</h3>
+          <div class="profile-grid">
+            <div class="profile-item">
+              <strong>Full Name</strong>
+              <span>Gopi chand Tokala</span>
+            </div>
+            <div class="profile-item">
+              <strong>Roll Number</strong>
+              <span>26KN1A05E4</span>
+            </div>
+            <div class="profile-item">
+              <strong>Branch</strong>
+              <span>Computer Science &amp; Engineering (CSE)</span>
+            </div>
+            <div class="profile-item">
+              <strong>Section &amp; Year</strong>
+              <span>CSE-3 | 1st Year (2026–2030)</span>
+            </div>
+            <div class="profile-item">
+              <strong>College Email</strong>
+              <span>gopichand.cse3@nriit.edu.in</span>
+            </div>
+            <div class="profile-item">
+              <strong>Campus</strong>
+              <span>NRI Institute of Technology, Agiripalli</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PAGE 3: TIMETABLE -->
+      <section id="timetable" class="page-section">
+        <h2 class="page-title">Weekly Class Timetable</h2>
+        <p class="page-subtitle">CSE-3 Regular Lecture &amp; Laboratory Schedule</p>
+
+        <div class="panel">
+          <h3>Semester Timetable (Monday – Saturday)</h3>
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>Day</th>
+                  <th>09:30 – 10:30</th>
+                  <th>10:30 – 11:30</th>
+                  <th>11:45 – 12:45</th>
+                  <th>01:45 – 04:15 (Lab)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Monday</strong></td>
+                  <td>Engineering Mathematics</td>
+                  <td>Python Programming</td>
+                  <td>Applied Physics</td>
+                  <td>Web Development Lab</td>
+                </tr>
+                <tr>
+                  <td><strong>Tuesday</strong></td>
+                  <td>Python Programming</td>
+                  <td>Web Technologies</td>
+                  <td>Communicative English</td>
+                  <td>Python Programming Lab</td>
+                </tr>
+                <tr>
+                  <td><strong>Wednesday</strong></td>
+                  <td>Applied Physics</td>
+                  <td>Engineering Mathematics</td>
+                  <td>Web Technologies</td>
+                  <td>Applied Physics Lab</td>
+                </tr>
+                <tr>
+                  <td><strong>Thursday</strong></td>
+                  <td>Web Technologies</td>
+                  <td>Communicative English</td>
+                  <td>Python Programming</td>
+                  <td>Engineering Workshop</td>
+                </tr>
+                <tr>
+                  <td><strong>Friday</strong></td>
+                  <td>Engineering Mathematics</td>
+                  <td>Applied Physics</td>
+                  <td>Web Technologies</td>
+                  <td>English Communication Lab</td>
+                </tr>
+                <tr>
+                  <td><strong>Saturday</strong></td>
+                  <td>Python Programming</td>
+                  <td>Mentoring / Library</td>
+                  <td>Sports &amp; NSS</td>
+                  <td>—</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- PAGE 4: ATTENDANCE -->
+      <section id="attendance" class="page-section">
+        <h2 class="page-title">Subject-Wise Attendance</h2>
+        <p class="page-subtitle">Attendance summary up to current academic week</p>
+
+        <div class="panel">
+          <h3>Attendance Breakdown</h3>
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>Subject Code</th>
+                  <th>Subject Name</th>
+                  <th>Classes Held</th>
+                  <th>Classes Attended</th>
+                  <th>Percentage</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>26CS101</td>
+                  <td>Python Programming</td>
+                  <td>40</td>
+                  <td>37</td>
+                  <td><strong>92.5%</strong></td>
+                  <td><span class="status-pass">Eligible</span></td>
+                </tr>
+                <tr>
+                  <td>26CS102</td>
+                  <td>Web Development &amp; Gen AI</td>
+                  <td>36</td>
+                  <td>33</td>
+                  <td><strong>91.7%</strong></td>
+                  <td><span class="status-pass">Eligible</span></td>
+                </tr>
+                <tr>
+                  <td>26MA101</td>
+                  <td>Engineering Mathematics-I</td>
+                  <td>42</td>
+                  <td>36</td>
+                  <td><strong>85.7%</strong></td>
+                  <td><span class="status-pass">Eligible</span></td>
+                </tr>
+                <tr>
+                  <td>26PH101</td>
+                  <td>Applied Physics</td>
+                  <td>38</td>
+                  <td>33</td>
+                  <td><strong>86.8%</strong></td>
+                  <td><span class="status-pass">Eligible</span></td>
+                </tr>
+                <tr>
+                  <td>26EN101</td>
+                  <td>Communicative English</td>
+                  <td>30</td>
+                  <td>23</td>
+                  <td><strong>76.7%</strong></td>
+                  <td><span class="status-warn">Monitor</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- PAGE 5: EXAMINATION RESULTS -->
+      <section id="results" class="page-section">
+        <h2 class="page-title">Examination Results</h2>
+        <p class="page-subtitle">Semester I Provisional Grade Card — SGPA: 8.92</p>
+
+        <div class="panel">
+          <h3>Subject Marks &amp; Grades</h3>
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>Subject Code</th>
+                  <th>Subject Name</th>
+                  <th>Internal (30)</th>
+                  <th>External (70)</th>
+                  <th>Total (100)</th>
+                  <th>Grade</th>
+                  <th>Result</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>26CS101</td>
+                  <td>Python Programming</td>
+                  <td>28</td>
+                  <td>63</td>
+                  <td><strong>91</strong></td>
+                  <td><strong>O</strong></td>
+                  <td><span class="status-pass">PASS</span></td>
+                </tr>
+                <tr>
+                  <td>26CS102</td>
+                  <td>Web Development Lab</td>
+                  <td>29</td>
+                  <td>65</td>
+                  <td><strong>94</strong></td>
+                  <td><strong>O</strong></td>
+                  <td><span class="status-pass">PASS</span></td>
+                </tr>
+                <tr>
+                  <td>26MA101</td>
+                  <td>Engineering Mathematics-I</td>
+                  <td>26</td>
+                  <td>58</td>
+                  <td><strong>84</strong></td>
+                  <td><strong>A+</strong></td>
+                  <td><span class="status-pass">PASS</span></td>
+                </tr>
+                <tr>
+                  <td>26PH101</td>
+                  <td>Applied Physics</td>
+                  <td>25</td>
+                  <td>56</td>
+                  <td><strong>81</strong></td>
+                  <td><strong>A+</strong></td>
+                  <td><span class="status-pass">PASS</span></td>
+                </tr>
+                <tr>
+                  <td>26EN101</td>
+                  <td>Communicative English</td>
+                  <td>27</td>
+                  <td>59</td>
+                  <td><strong>86</strong></td>
+                  <td><strong>A+</strong></td>
+                  <td><span class="status-pass">PASS</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Footer -->
+  <footer>
+    &copy; 2026 NRI Institute of Technology (Autonomous), Agiripalli | Department of CSE-3 | Student Information Portal
+  </footer>
+
+</body>
+</html>
